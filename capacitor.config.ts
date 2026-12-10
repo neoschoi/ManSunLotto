@@ -21,7 +21,7 @@ export interface CapacitorConfig {
 
 const config: CapacitorConfig = {
   appId: 'com.mansunlotto.app',
-  appName: 'ManSunLotto',
+  appName: 'malcha lotto',
   webDir: 'out',
   bundledWebRuntime: false,
   server: {

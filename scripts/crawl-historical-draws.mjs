@@ -70,6 +70,11 @@ async function fetchAllDrawsBatch() {
       firstWinamnt: Number(item.rnk1WnAmt || 0),
       firstPrzwnerCo: Number(item.rnk1WnNope || 0),
       totSellamnt: Number(item.wholEpsdSumNtslAmt || item.wholPrchAmt || item.rnk1SumWnAmt || 0),
+      secondWinamnt: Number(item.rnk2WnAmt || 0),
+      secondPrzwnerCo: Number(item.rnk2WnNope || 0),
+      firstAutoCount: Number(item.winType1 || 0),
+      firstManualCount: Number(item.winType2 || 0),
+      firstSemiAutoCount: Number(item.winType3 || 0),
     };
   });
 
@@ -110,6 +115,11 @@ async function fetchDrawsSequentiallyFallback() {
           firstWinamnt: Number(item.rnk1WnAmt || 0),
           firstPrzwnerCo: Number(item.rnk1WnNope || 0),
           totSellamnt: Number(item.wholEpsdSumNtslAmt || item.wholPrchAmt || 0),
+          secondWinamnt: Number(item.rnk2WnAmt || 0),
+          secondPrzwnerCo: Number(item.rnk2WnNope || 0),
+          firstAutoCount: Number(item.winType1 || 0),
+          firstManualCount: Number(item.winType2 || 0),
+          firstSemiAutoCount: Number(item.winType3 || 0),
         });
 
         consecutiveFails = 0;
@@ -136,7 +146,7 @@ function generateHistoricalDrawsTs(draws) {
   draws.sort((a, b) => b.drwNo - a.drwNo);
 
   const formattedItems = draws.map((d) => {
-    return `  { drwNo: ${d.drwNo}, drwNoDate: '${d.drwNoDate}', numbers: [${d.numbers.join(', ')}], bnusNo: ${d.bnusNo}, firstWinamnt: ${d.firstWinamnt}, firstPrzwnerCo: ${d.firstPrzwnerCo}, totSellamnt: ${d.totSellamnt} },`;
+    return `  { drwNo: ${d.drwNo}, drwNoDate: '${d.drwNoDate}', numbers: [${d.numbers.join(', ')}], bnusNo: ${d.bnusNo}, firstWinamnt: ${d.firstWinamnt}, firstPrzwnerCo: ${d.firstPrzwnerCo}, totSellamnt: ${d.totSellamnt}, secondWinamnt: ${d.secondWinamnt || 0}, secondPrzwnerCo: ${d.secondPrzwnerCo || 0}, firstAutoCount: ${d.firstAutoCount || 0}, firstManualCount: ${d.firstManualCount || 0}, firstSemiAutoCount: ${d.firstSemiAutoCount || 0} },`;
   });
 
   const latest = draws[0];
@@ -235,6 +245,50 @@ async function main() {
   console.log(`   - 총 누적 회차 수: ${draws.length}회차`);
   console.log(`   - 최신 1등 당첨번호: [${latest.numbers.join(', ')}] + 보너스 ${latest.bnusNo}`);
   console.log(`   - 최신 1인당 당첨금: ${(latest.firstWinamnt / 100000000).toFixed(2)}억 원 (${latest.firstPrzwnerCo}명)`);
+
+  // 최근 10회차 1등/2등 배출 판매점 시드 데이터 수집
+  const STORES_FILE = path.join(ROOT_DIR, 'src/data/recentWinningStores.json');
+  console.log('\n🏪 [판매점 수집] 최근 10회차 1등/2등 배출 판매점 데이터를 수집합니다...');
+  const storeMap = {};
+  const recentDrawNos = draws.slice(0, 10).map((d) => d.drwNo);
+
+  for (const drwNo of recentDrawNos) {
+    try {
+      const storeUrl = `https://www.dhlottery.co.kr/wnprchsplcsrch/selectLtWnShp.do?srchWnShpRnk=all&srchLtEpsd=${drwNo}&srchShpLctn=&pageNum=1&recordCountPerPage=500`;
+      const res = await fetch(storeUrl, {
+        headers: {
+          ...HEADERS,
+          Referer: 'https://www.dhlottery.co.kr/wnprchsplcsrch/home',
+        },
+      });
+      if (!res.ok) continue;
+      const json = await res.json();
+      const list = json?.data?.list;
+      if (Array.isArray(list)) {
+        storeMap[String(drwNo)] = list
+          .filter((s) => s.wnShpRnk === 1 || s.wnShpRnk === 2)
+          .map((s) => ({
+            draw: Number(s.draw || drwNo),
+            rank: s.wnShpRnk === 1 ? 1 : 2,
+            storeName: s.shpNm || s.tradNm || '알 수 없음',
+            address: s.shpAddr || s.befAddr || s.rdnm || '',
+            region: s.region || '',
+            purchaseType: s.atmtPsvYnTxt || (s.atmtPsvYn === 'Q' ? '자동' : s.atmtPsvYn === 'M' ? '수동' : '반자동'),
+            phone: s.shpTelno || null,
+            lat: s.shpLat ? Number(s.shpLat) : null,
+            lng: s.shpLot ? Number(s.shpLot) : null,
+            storeId: s.ltShpId ? String(s.ltShpId) : undefined,
+          }))
+          .sort((a, b) => a.rank - b.rank);
+        console.log(`   ✅ ${drwNo}회: 1·2등 배출점 ${storeMap[String(drwNo)].length}곳 수집`);
+      }
+    } catch (err) {
+      console.warn(`   ⚠️ ${drwNo}회 판매점 수집 스킵:`, err.message);
+    }
+  }
+
+  fs.writeFileSync(STORES_FILE, JSON.stringify(storeMap, null, 2), 'utf8');
+  console.log(`🎉 [완료] 최근 10회차 1·2등 판매점 저장 완료: ${STORES_FILE}`);
 }
 
 main().catch((err) => {

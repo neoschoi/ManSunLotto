@@ -20,46 +20,46 @@ interface LottoBallProps {
 export function getBallColorInfo(num: LottoNumber) {
   if (num <= 10) {
     return {
-      bg: 'bg-gradient-to-b from-[#FFE57F] via-[#FFCC00] to-[#F5A623]',
-      shadow: 'shadow-[0_4px_12px_rgba(255,204,0,0.35)]',
-      text: 'text-[#0f101a] font-extrabold',
-      border: 'border-yellow-200/60',
-      hex: '#FFCC00',
+      bg: 'bg-[#F5B700]',
+      shadow: 'shadow-sm',
+      text: 'text-[#111827] font-extrabold',
+      border: 'border-amber-400/50',
+      hex: '#F5B700',
     };
   }
   if (num <= 20) {
     return {
-      bg: 'bg-gradient-to-b from-[#B3E5FC] via-[#5AC8FA] to-[#0288D1]',
-      shadow: 'shadow-[0_4px_12px_rgba(90,200,250,0.35)]',
+      bg: 'bg-[#2563EB]',
+      shadow: 'shadow-sm',
       text: 'text-white font-extrabold',
-      border: 'border-blue-200/60',
-      hex: '#5AC8FA',
+      border: 'border-blue-500/50',
+      hex: '#2563EB',
     };
   }
   if (num <= 30) {
     return {
-      bg: 'bg-gradient-to-b from-[#FF80AB] via-[#FF4981] to-[#E91E63]',
-      shadow: 'shadow-[0_4px_12px_rgba(255,73,129,0.35)]',
+      bg: 'bg-[#DC2626]',
+      shadow: 'shadow-sm',
       text: 'text-white font-extrabold',
-      border: 'border-pink-200/60',
-      hex: '#FF4981',
+      border: 'border-red-500/50',
+      hex: '#DC2626',
     };
   }
   if (num <= 40) {
     return {
-      bg: 'bg-gradient-to-b from-[#CFD8DC] via-[#9EA7B8] to-[#607D8B]',
-      shadow: 'shadow-[0_4px_12px_rgba(158,167,184,0.35)]',
+      bg: 'bg-[#475569]',
+      shadow: 'shadow-sm',
       text: 'text-white font-extrabold',
-      border: 'border-gray-200/60',
-      hex: '#9EA7B8',
+      border: 'border-slate-500/50',
+      hex: '#475569',
     };
   }
   return {
-    bg: 'bg-gradient-to-b from-[#B9F6CA] via-[#34C759] to-[#2E7D32]',
-    shadow: 'shadow-[0_4px_12px_rgba(52,199,89,0.35)]',
+    bg: 'bg-[#16A34A]',
+    shadow: 'shadow-sm',
     text: 'text-white font-extrabold',
-    border: 'border-emerald-200/60',
-    hex: '#34C759',
+    border: 'border-green-500/50',
+    hex: '#16A34A',
   };
 }
 
@@ -104,11 +104,11 @@ export const LottoBall: React.FC<LottoBallProps> = ({
           className
         )}
       >
-        {/* 상단 3D 캔디 스펙큘러 하이라이트 */}
+        {/* 은은한 상단 음영 (숫자 가독성 방해 최소화) */}
         {!isExcluded && (
-          <span className="absolute top-0.5 inset-x-1.5 h-[35%] rounded-full bg-gradient-to-b from-white/70 to-white/10 pointer-events-none" />
+          <span className="absolute top-0 inset-x-0 h-[32%] bg-gradient-to-b from-white/15 to-transparent pointer-events-none" />
         )}
-        <span className="relative z-10 drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)] font-rounded">
+        <span className="relative z-10 tracking-tight">
           {number}
         </span>
       </button>

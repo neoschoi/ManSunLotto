@@ -5,7 +5,7 @@
 
 import React, { useRef, useState, useEffect } from 'react';
 import { GeneratedRecommendation } from '@/types/lotto';
-import { HISTORICAL_DRAWS } from '@/data/historicalDraws';
+import { useLottoStore } from '@/store/useLottoStore';
 import { Download, Printer, X, Ticket, CheckCircle } from 'lucide-react';
 import { RainbowIconTile } from './PresetCards';
 
@@ -17,11 +17,11 @@ interface TicketExportModalProps {
 }
 
 const BALL_COLORS: Record<string, string> = {
-  yellow: '#FFCC00',
-  blue: '#5AC8FA',
-  red: '#FF4981',
-  gray: '#9EA7B8',
-  green: '#34C759',
+  yellow: '#F5B700',
+  blue: '#2563EB',
+  red: '#DC2626',
+  gray: '#475569',
+  green: '#16A34A',
 };
 
 function getBallHex(num: number): string {
@@ -36,13 +36,13 @@ export const TicketExportModal: React.FC<TicketExportModalProps> = ({
   isOpen,
   onClose,
   games,
-  title = 'ManSunLotto 만선 추천 조합',
+  title = 'malcha lotto 추천 조합',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
 
-  const latestDraw = HISTORICAL_DRAWS[0];
+  const latestDraw = useLottoStore((s) => s.getEffectiveDraws())[0];
   const nextDrwNo = latestDraw ? latestDraw.drwNo + 1 : 1247;
   const issueDateStr = new Date().toLocaleString('ko-KR', {
     year: 'numeric',
@@ -89,8 +89,8 @@ export const TicketExportModal: React.FC<TicketExportModalProps> = ({
     ctx.fillText('로또 6/45 복권 추천 티켓', width / 2, 50);
 
     ctx.font = 'bold 13px -apple-system, sans-serif';
-    ctx.fillStyle = '#FF8A00';
-    ctx.fillText('ManSunLotto 만선의 기쁨 퀀트 시뮬레이션', width / 2, 75);
+    ctx.fillStyle = '#2563EB';
+    ctx.fillText('malcha lotto AI 수리통계 추천', width / 2, 75);
 
     // 구분선
     ctx.setLineDash([4, 4]);
@@ -157,16 +157,16 @@ export const TicketExportModal: React.FC<TicketExportModalProps> = ({
         ctx.fillStyle = getBallHex(num);
         ctx.fill();
 
-        // 상단 글로시 하이라이트
+        // 은은한 상단 하이라이트 (가독성 유지)
         ctx.beginPath();
-        ctx.ellipse(cx, cy - 6, ballRadius * 0.65, ballRadius * 0.35, 0, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.ellipse(cx, cy - 8, ballRadius * 0.55, ballRadius * 0.22, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
         ctx.fill();
 
-        // 볼 번호 텍스트
+        // 볼 번호 텍스트 (고대비)
         ctx.textAlign = 'center';
         ctx.font = 'bold 15px -apple-system, sans-serif';
-        ctx.fillStyle = num <= 10 ? '#0F101A' : '#FFFFFF';
+        ctx.fillStyle = num <= 10 ? '#111827' : '#FFFFFF';
         ctx.fillText(String(num).padStart(2, '0'), cx, cy + 5);
       });
 
@@ -204,7 +204,7 @@ export const TicketExportModal: React.FC<TicketExportModalProps> = ({
     ctx.textAlign = 'center';
     ctx.font = '10px -apple-system, sans-serif';
     ctx.fillStyle = '#64748B';
-    ctx.fillText(`${nextDrwNo} - 8145060 - MANSUNLOTTO - GOLDEN - QUANT`, width / 2, footerY + 55);
+    ctx.fillText(`${nextDrwNo} - 8145060 - MALCHA-LOTTO - AI - QUANT`, width / 2, footerY + 55);
 
     ctx.font = '10px -apple-system, sans-serif';
     ctx.fillStyle = '#94A3B8';
@@ -230,7 +230,7 @@ export const TicketExportModal: React.FC<TicketExportModalProps> = ({
 
     const dataUrl = canvas.toDataURL('image/png');
     const link = document.createElement('a');
-    link.download = `ManSunLotto_${nextDrwNo}회차_추천티켓.png`;
+    link.download = `malcha-lotto_${nextDrwNo}회차_추천티켓.png`;
     link.href = dataUrl;
     link.click();
 

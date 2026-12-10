@@ -1,5 +1,5 @@
-# 🚢 ManSunLotto (만선로또) v2.5
-> **만선의 기쁨과 행운!** 8,145,060개 로또 6/45 조합 중 동행복권 1회~1246회 역대 전회차 실데이터와 워크포워드(Walk-Forward) 몬테카를로 시뮬레이션으로 검증된 수리통계 퀀트 예측 엔진 & 모바일 하이브리드 앱
+# 🐶 malcha lotto (AI v3.0)
+> 동행복권 역대 전회차 실데이터와 7대 수리통계 모델, 워크포워드 자가 튜닝, Gemini 2.5 Flash 하이브리드 AI가 결합된 대화형 로또 분석 & 1·2등 배출 판매점 검색 앱
 
 [![Next.js](https://img.shields.io/badge/Next.js-14.2-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
@@ -18,6 +18,13 @@
 ---
 
 ## ✨ 핵심 기능 (Key Features)
+
+### 0. 🤖 ManSun AI 퀀트 추천 스튜디오 (v3.0 NEW)
+* **7대 통계 통합 AI 앙상블 & 근거 리포트**: 포아송·Z-Score·마르코프·동반출현·EV·AC·정규합계 기여도를 조합별로 시각화하고, 6개 번호 각각의 AI 선정 이유와 리스크 노트를 제공.
+* **대화형 자연어 조건 추천**: `"1등 독식 노리고 30번대 위주로, 7번 꼭 넣고 12번 빼줘"` 같은 한국어 자연어 요청을 자동 파싱해 맞춤 포트폴리오 생성.
+* **하이브리드 AI 엔진 (Gemini 2.5 Flash + 온디바이스 폴백)**: Gemini API 키를 연결하면 LLM이 7대 통계와 후보군을 직접 검토해 전문가 브리핑을 작성하며, 키 미설정·오프라인 환경에서도 내장 Quant AI v3.0 엔진이 100% 동작.
+* **워크포워드 백테스트 AI 자가 튜닝**: 최근 30회차 기준 미래 정보 누수 없이 최적 팩터 가중치를 자동 탐색하고 수동 필터에도 원클릭 반영.
+* **최신 동행복권 회차 실시간 동기화**: 웹(Vercel)과 안드로이드 앱(Capacitor) 모두에서 최신 추첨 회차를 자동 병합하여 전체 AI/통계 차트에 즉시 반영.
 
 ### 1. 🧮 7대 수리통계 원클릭 추출 테마
 1. **장기 미출현 회귀 (Poisson Hazard Rate)**: 최근 15회 이상 미출현 번호의 평균회귀 임박도 극대화 (**최근 50회 Top10 적중률 1위, 25.3%**)

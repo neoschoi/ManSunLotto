@@ -65,39 +65,33 @@ body {
               rgba(255, 255, 255, 0.8) 0px 4px 24px 0px inset;
 }
 
-/* 40-50px Pill Buttons */
+/* Calm Primary & Secondary Pill Buttons */
 .btn-tangerine {
-  background-color: #ff8a00;
+  background-color: #1e293b;
   color: #ffffff;
-  font-weight: 800;
-  border-radius: 50px;
-  box-shadow: 0 12px 28px -6px rgba(255, 138, 0, 0.4);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  font-weight: 700;
+  border-radius: 12px;
+  transition: background-color 0.15s ease, transform 0.1s ease;
 }
 .btn-tangerine:hover {
-  background-color: #f08200;
-  transform: translateY(-1px) scale(1.02);
-  box-shadow: 0 16px 32px -6px rgba(255, 138, 0, 0.5);
+  background-color: #0f172a;
 }
 .btn-tangerine:active {
-  transform: translateY(1px) scale(0.98);
+  transform: scale(0.99);
 }
 
 .btn-hotpink {
-  background-color: #ff54bb;
+  background-color: #2563eb;
   color: #ffffff;
-  font-weight: 800;
-  border-radius: 50px;
-  box-shadow: 0 12px 28px -6px rgba(255, 84, 187, 0.4);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  font-weight: 700;
+  border-radius: 12px;
+  transition: background-color 0.15s ease, transform 0.1s ease;
 }
 .btn-hotpink:hover {
-  background-color: #f245ad;
-  transform: translateY(-1px) scale(1.02);
-  box-shadow: 0 16px 32px -6px rgba(255, 84, 187, 0.5);
+  background-color: #1d4ed8;
 }
 .btn-hotpink:active {
-  transform: translateY(1px) scale(0.98);
+  transform: scale(0.99);
 }
 
 /* Candy 3D Ball Styling */

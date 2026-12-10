@@ -3,9 +3,29 @@
 
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { FilterConfig, GeneratedRecommendation, LottoNumber } from '@/types/lotto';
+import {
+  AIPersona,
+  AIReportPackage,
+  AutoTuneResult,
+  DrawSyncStatus,
+  FilterConfig,
+  GeneratedRecommendation,
+  LottoDraw,
+  LottoNumber,
+  WinningStore,
+} from '@/types/lotto';
 import { HISTORICAL_DRAWS } from '@/data/historicalDraws';
+import recentWinningStoresSeed from '@/data/recentWinningStores.json';
 import { executeSimulation } from '@/lib/statistics/simulatorRunner';
+import { runWalkForwardAutoTune } from '@/lib/ai/ensembleEngine';
+import { runHybridAIAdvisor } from '@/lib/ai/geminiAdvisor';
+import {
+  fetchWinningStoresByDraw,
+  mergeDraws,
+  syncLatestLottoDraws,
+} from '@/lib/sync/drawSync';
+
+const BUNDLED_WINNING_STORES = recentWinningStoresSeed as unknown as Record<string, WinningStore[]>;
 
 export type PresetKey =
   | 'cold_reversion'
@@ -111,13 +131,28 @@ interface LottoStoreState {
   recommendations: GeneratedRecommendation[];
   vault: GeneratedRecommendation[];
   isGenerating: boolean;
-  activeTab: 'generator' | 'stats' | 'vault';
+  activeTab: 'ai' | 'generator' | 'winners' | 'stats' | 'vault';
   theme: 'light' | 'dark';
   screenScale: number;
   ballSize: BallSizePreference;
 
+  // v3.0 AI & Live Sync State
+  syncedDraws: LottoDraw[];
+  syncStatus: DrawSyncStatus;
+  isSyncingDraws: boolean;
+  cachedWinningStores: Record<string, WinningStore[]>;
+  isLoadingStores: boolean;
+  storeLoadError: string | null;
+  aiPersona: AIPersona;
+  aiPrompt: string;
+  aiReport: AIReportPackage | null;
+  isAIRunning: boolean;
+  autoTuneResult: AutoTuneResult | null;
+  isAutoTuning: boolean;
+  geminiApiKey: string;
+
   // Actions
-  setActiveTab: (tab: 'generator' | 'stats' | 'vault') => void;
+  setActiveTab: (tab: 'ai' | 'generator' | 'winners' | 'stats' | 'vault') => void;
   toggleTheme: () => void;
   setScreenScale: (scale: number) => void;
   setBallSize: (size: BallSizePreference) => void;
@@ -133,6 +168,18 @@ interface LottoStoreState {
   addToVault: (item: GeneratedRecommendation) => void;
   removeFromVault: (id: string) => void;
   clearVault: () => void;
+
+  // v3.0 AI & Live Sync Actions
+  getEffectiveDraws: () => LottoDraw[];
+  getEffectiveWinningStores: () => Record<string, WinningStore[]>;
+  syncLatestDraws: () => Promise<void>;
+  fetchStoresForDraw: (drwNo: number, forceRefresh?: boolean) => Promise<WinningStore[]>;
+  setAIPersona: (persona: AIPersona) => void;
+  setAIPrompt: (prompt: string) => void;
+  setGeminiApiKey: (key: string) => void;
+  runAutoTune: (evalWindow?: number) => Promise<void>;
+  applyAutoTuneToFilter: () => void;
+  runAIRecommendation: (customPrompt?: string, customPersona?: AIPersona) => Promise<void>;
 }
 
 export const useLottoStore = create<LottoStoreState>()(
@@ -143,10 +190,31 @@ export const useLottoStore = create<LottoStoreState>()(
       recommendations: [],
       vault: [],
       isGenerating: false,
-      activeTab: 'generator',
+      activeTab: 'ai',
       theme: 'light',
       screenScale: 1.0,
       ballSize: 'standard',
+
+      // v3.0 AI & Live Sync State
+      syncedDraws: [],
+      syncStatus: {
+        lastSyncedAt: null,
+        latestDrwNo: HISTORICAL_DRAWS[0]?.drwNo || 1253,
+        syncedCount: 0,
+        source: 'bundled',
+        lastError: null,
+      },
+      isSyncingDraws: false,
+      cachedWinningStores: {},
+      isLoadingStores: false,
+      storeLoadError: null,
+      aiPersona: 'balanced',
+      aiPrompt: '',
+      aiReport: null,
+      isAIRunning: false,
+      autoTuneResult: null,
+      isAutoTuning: false,
+      geminiApiKey: '',
 
       setActiveTab: (tab) => set({ activeTab: tab }),
 
@@ -292,13 +360,14 @@ export const useLottoStore = create<LottoStoreState>()(
       generateNumbers: async (count = 5, presetTitle) => {
         set({ isGenerating: true });
         try {
-          const { filter, selectedPreset } = get();
+          const { filter, selectedPreset, getEffectiveDraws } = get();
+          const allDraws = getEffectiveDraws();
           const pName =
             presetTitle ||
             (selectedPreset ? PRESET_INFOS.find((p) => p.key === selectedPreset)?.title : '맞춤 필터');
 
           const recommendations = await executeSimulation({
-            draws: HISTORICAL_DRAWS,
+            draws: allDraws,
             filter,
             count,
             presetName: pName,
@@ -324,9 +393,162 @@ export const useLottoStore = create<LottoStoreState>()(
       clearVault: () => {
         set({ vault: [] });
       },
+
+      // v3.0 AI & Live Sync Actions
+      getEffectiveDraws: () => {
+        return mergeDraws(HISTORICAL_DRAWS, get().syncedDraws);
+      },
+
+      getEffectiveWinningStores: () => {
+        return {
+          ...BUNDLED_WINNING_STORES,
+          ...get().cachedWinningStores,
+        };
+      },
+
+      fetchStoresForDraw: async (drwNo: number, forceRefresh = false) => {
+        const key = String(drwNo);
+        const existing = get().getEffectiveWinningStores()[key];
+        if (!forceRefresh && existing && existing.length > 0) {
+          set({ storeLoadError: null });
+          return existing;
+        }
+
+        set({ isLoadingStores: true, storeLoadError: null });
+        try {
+          const stores = await fetchWinningStoresByDraw(drwNo);
+          set((state) => ({
+            cachedWinningStores: {
+              ...state.cachedWinningStores,
+              [key]: stores,
+            },
+            isLoadingStores: false,
+            storeLoadError: null,
+          }));
+          return stores;
+        } catch (err: any) {
+          set({
+            isLoadingStores: false,
+            storeLoadError: err?.message || '당첨 판매점 조회 중 오류가 발생했습니다.',
+          });
+          return existing || [];
+        }
+      },
+
+      syncLatestDraws: async () => {
+        if (get().isSyncingDraws) return;
+        set({ isSyncingDraws: true });
+        try {
+          const currentDraws = get().getEffectiveDraws();
+          const result = await syncLatestLottoDraws(currentDraws);
+
+          if (result.newDraws.length > 0) {
+            const mergedSynced = mergeDraws(get().syncedDraws, result.newDraws);
+            set({
+              syncedDraws: mergedSynced,
+              syncStatus: {
+                lastSyncedAt: new Date().toISOString(),
+                latestDrwNo: result.latestDrwNo,
+                syncedCount: mergedSynced.length,
+                source: 'live-api',
+                lastError: null,
+              },
+              isSyncingDraws: false,
+            });
+            // 새로 동기화된 최신 회차의 1·2등 당첨 판매점도 자동 프리페치
+            get().fetchStoresForDraw(result.latestDrwNo, true).catch(() => {});
+          } else {
+            set({
+              syncStatus: {
+                ...get().syncStatus,
+                lastSyncedAt: new Date().toISOString(),
+                latestDrwNo: result.latestDrwNo,
+                lastError: result.error || null,
+              },
+              isSyncingDraws: false,
+            });
+          }
+        } catch (err: any) {
+          set({
+            syncStatus: {
+              ...get().syncStatus,
+              lastSyncedAt: new Date().toISOString(),
+              lastError: err?.message || '동기화 중 오류가 발생했습니다.',
+            },
+            isSyncingDraws: false,
+          });
+        }
+      },
+
+      setAIPersona: (persona) => set({ aiPersona: persona }),
+      setAIPrompt: (prompt) => set({ aiPrompt: prompt }),
+      setGeminiApiKey: (key) => set({ geminiApiKey: key }),
+
+      runAutoTune: async (evalWindow = 30) => {
+        set({ isAutoTuning: true });
+        try {
+          // UI 스피너가 렌더링될 수 있도록 다음 프레임에 실행
+          await new Promise((r) => setTimeout(r, 30));
+          const allDraws = get().getEffectiveDraws();
+          const result = runWalkForwardAutoTune(allDraws, evalWindow);
+          set({ autoTuneResult: result, isAutoTuning: false });
+        } catch (err) {
+          console.error('Auto-tune error:', err);
+          set({ isAutoTuning: false });
+        }
+      },
+
+      applyAutoTuneToFilter: () => {
+        const { autoTuneResult, filter } = get();
+        if (!autoTuneResult) return;
+        set({
+          filter: {
+            ...filter,
+            weights: { ...autoTuneResult.bestWeights },
+          },
+          selectedPreset: null,
+        });
+      },
+
+      runAIRecommendation: async (customPrompt, customPersona) => {
+        set({ isAIRunning: true });
+        try {
+          const state = get();
+          const allDraws = state.getEffectiveDraws();
+          const promptToUse = customPrompt !== undefined ? customPrompt : state.aiPrompt;
+          const personaToUse = customPersona || state.aiPersona;
+
+          if (customPrompt !== undefined) set({ aiPrompt: customPrompt });
+          if (customPersona) set({ aiPersona: customPersona });
+
+          // 아직 자가 튜닝을 안 했으면 자동으로 1회 수행해 최신 회차 기준 최적 가중치 확보
+          let tuneRes = state.autoTuneResult;
+          if (!tuneRes || tuneRes.latestDrwNo !== allDraws[0]?.drwNo) {
+            tuneRes = runWalkForwardAutoTune(allDraws, 30);
+            set({ autoTuneResult: tuneRes });
+          }
+
+          const report = await runHybridAIAdvisor({
+            draws: allDraws,
+            baseFilter: state.filter,
+            persona: personaToUse,
+            userPrompt: promptToUse,
+            autoTuneResult: tuneRes,
+            geminiApiKey: state.geminiApiKey,
+          });
+
+          set({
+            aiReport: report,
+            isAIRunning: false,
+          });
+        } catch (err) {
+          console.error('AI recommendation error:', err);
+          set({ isAIRunning: false });
+        }
+      },
     }),
     {
-      name: 'statlotto-storage-v2',
+      name: 'statlotto-storage-v3',
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         vault: state.vault,
@@ -335,6 +557,12 @@ export const useLottoStore = create<LottoStoreState>()(
         theme: state.theme,
         screenScale: state.screenScale,
         ballSize: state.ballSize,
+        syncedDraws: state.syncedDraws,
+        syncStatus: state.syncStatus,
+        cachedWinningStores: state.cachedWinningStores,
+        aiPersona: state.aiPersona,
+        autoTuneResult: state.autoTuneResult,
+        geminiApiKey: state.geminiApiKey,
       }),
     }
   )

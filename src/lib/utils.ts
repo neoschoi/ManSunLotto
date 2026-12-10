@@ -18,7 +18,7 @@ export function formatKoreanWon(amount: number): string {
     return man > 0 ? `${eok}억 ${man.toLocaleString()}만 원` : `${eok}억 원`;
   }
   if (amount >= 10000) {
-    return `${Math.floor(amount / 1000).toLocaleString()}만 원`;
+    return `${Math.floor(amount / 10000).toLocaleString()}만 원`;
   }
   return `${amount.toLocaleString()}원`;
 }

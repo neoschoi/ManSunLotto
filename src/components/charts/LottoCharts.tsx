@@ -15,7 +15,7 @@ import {
   PieChart,
   Pie,
 } from 'recharts';
-import { HISTORICAL_DRAWS } from '@/data/historicalDraws';
+import { useLottoStore } from '@/store/useLottoStore';
 import { calculateBaseStats } from '@/lib/supabase/baseStats';
 import { calculateZScoresAndHazard } from '@/lib/statistics/predictiveModels';
 import { formatKoreanWon, calculateNetPrize } from '@/lib/utils';
@@ -25,8 +25,11 @@ import { RainbowIconTile } from '../lotto/PresetCards';
 export const LottoCharts: React.FC = () => {
   const [mounted, setMounted] = useState(false);
   const [sampleLimit, setSampleLimit] = useState<number>(30);
+  const getEffectiveDraws = useLottoStore((s) => s.getEffectiveDraws);
+  const syncedDraws = useLottoStore((s) => s.syncedDraws);
 
-  const latestDraw = HISTORICAL_DRAWS[0];
+  const allDraws = useMemo(() => getEffectiveDraws(), [getEffectiveDraws, syncedDraws]);
+  const latestDraw = allDraws[0];
   const [totalPrize, setTotalPrize] = useState<number>(
     latestDraw.firstWinamnt * latestDraw.firstPrzwnerCo || 25000000000
   );
@@ -37,16 +40,16 @@ export const LottoCharts: React.FC = () => {
   }, []);
 
   const zScoreData = useMemo(() => {
-    const { zScores } = calculateZScoresAndHazard(HISTORICAL_DRAWS, sampleLimit);
+    const { zScores } = calculateZScoresAndHazard(allDraws, sampleLimit);
     return zScores.map((score, idx) => ({
       ball: idx + 1,
       zScore: Number(score.toFixed(2)),
     }));
-  }, [sampleLimit]);
+  }, [allDraws, sampleLimit]);
 
   const baseStats = useMemo(() => {
-    return calculateBaseStats(HISTORICAL_DRAWS, sampleLimit);
-  }, [sampleLimit]);
+    return calculateBaseStats(allDraws, sampleLimit);
+  }, [allDraws, sampleLimit]);
 
   const colorPieData = useMemo(() => {
     const { ballColors } = baseStats;

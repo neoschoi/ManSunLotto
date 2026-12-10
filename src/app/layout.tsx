@@ -2,12 +2,12 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ManSunLotto (만선로또) — 814만 수리통계 예측 엔진",
-  description: "만선의 기쁨과 풍요로운 행운! 814만 조합 몬테카를로 시뮬레이션 및 다변량 수리통계 기반 만선로또 분석 유틸리티",
+  title: "malcha lotto — AI 로또 통계 분석 & 번호 추천",
+  description: "7대 수리통계와 AI 분석 기반 로또 6/45 번호 추천 및 1·2등 당첨 판매점 검색 앱",
   manifest: "/manifest.json",
   icons: {
-    icon: "/mansun-icon.png",
-    apple: "/mansun-icon.png",
+    icon: "/malcha-logo.webp",
+    apple: "/malcha-logo.webp",
   },
 };
 
@@ -17,7 +17,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
-  themeColor: "#ff8a00",
+  themeColor: "#1e293b",
 };
 
 export default function RootLayout({
