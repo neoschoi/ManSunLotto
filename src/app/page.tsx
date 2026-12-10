@@ -101,7 +101,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0F172A] text-[#0F172A] dark:text-[#F1F5F9] flex flex-col justify-between transition-colors">
       {/* 1. 간결한 상단 헤더 */}
-      <header className="sticky top-0 z-40 pt-[env(safe-area-inset-top)] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <header className="sticky top-0 z-40 pt-[max(0.5rem,env(safe-area-inset-top))] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
           {/* 브랜드 */}
           <div className="flex items-center gap-2.5 shrink-0">
