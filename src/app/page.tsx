@@ -62,19 +62,46 @@ export default function HomePage() {
     key: 'ai' | 'generator' | 'winners' | 'stats' | 'vault';
     label: string;
     icon: React.ReactNode;
+    mobileIcon: React.ReactNode;
     badge?: number;
   }[] = [
-    { key: 'ai', label: 'AI 추천', icon: <Bot className="w-4 h-4" /> },
-    { key: 'winners', label: '1·2등 검색', icon: <Trophy className="w-4 h-4" /> },
-    { key: 'generator', label: '수동 필터', icon: <Sparkles className="w-4 h-4" /> },
-    { key: 'stats', label: '통계', icon: <BarChart2 className="w-4 h-4" /> },
-    { key: 'vault', label: '보관함', icon: <ShieldCheck className="w-4 h-4" />, badge: vault.length },
+    {
+      key: 'ai',
+      label: 'AI 추천',
+      icon: <Bot className="w-4 h-4" />,
+      mobileIcon: <Bot className="w-5 h-5" strokeWidth={2.3} />,
+    },
+    {
+      key: 'winners',
+      label: '1·2등 검색',
+      icon: <Trophy className="w-4 h-4" />,
+      mobileIcon: <Trophy className="w-5 h-5" strokeWidth={2.3} />,
+    },
+    {
+      key: 'generator',
+      label: '수동 필터',
+      icon: <Sparkles className="w-4 h-4" />,
+      mobileIcon: <Sparkles className="w-5 h-5" strokeWidth={2.3} />,
+    },
+    {
+      key: 'stats',
+      label: '통계',
+      icon: <BarChart2 className="w-4 h-4" />,
+      mobileIcon: <BarChart2 className="w-5 h-5" strokeWidth={2.3} />,
+    },
+    {
+      key: 'vault',
+      label: '보관함',
+      icon: <ShieldCheck className="w-4 h-4" />,
+      mobileIcon: <ShieldCheck className="w-5 h-5" strokeWidth={2.3} />,
+      badge: vault.length,
+    },
   ];
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0F172A] text-[#0F172A] dark:text-[#F1F5F9] flex flex-col justify-between transition-colors">
       {/* 1. 간결한 상단 헤더 */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <header className="sticky top-0 z-40 pt-[env(safe-area-inset-top)] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
           {/* 브랜드 */}
           <div className="flex items-center gap-2.5 shrink-0">
@@ -197,9 +224,9 @@ export default function HomePage() {
         <LegalDisclaimer />
       </div>
 
-      {/* 5. 모바일 하단 네비게이션 */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        <div className="flex items-center justify-around max-w-md mx-auto">
+      {/* 5. 모바일 하단 네비게이션 (고시인성 아이콘 타일 스타일) */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-[#0B1220]/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-700/80 shadow-[0_-6px_24px_rgba(0,0,0,0.14)] px-2 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))]">
+        <div className="grid grid-cols-5 gap-1 max-w-md mx-auto">
           {navItems.map((item) => {
             const active = activeTab === item.key;
             return (
@@ -207,16 +234,28 @@ export default function HomePage() {
                 key={item.key}
                 type="button"
                 onClick={() => setActiveTab(item.key)}
-                className={`flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg relative transition-colors ${
-                  active
-                    ? 'text-blue-600 dark:text-blue-400 font-bold'
-                    : 'text-slate-500 dark:text-slate-400 font-medium'
-                }`}
+                className="flex flex-col items-center justify-center gap-1 py-0.5 relative group"
               >
-                {item.icon}
-                <span className="text-[10px]">{item.label}</span>
+                <span
+                  className={`w-11 h-8 rounded-xl flex items-center justify-center transition-all ${
+                    active
+                      ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 scale-105'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-200 group-active:scale-95'
+                  }`}
+                >
+                  {item.mobileIcon}
+                </span>
+                <span
+                  className={`text-[11px] leading-none tracking-tight whitespace-nowrap ${
+                    active
+                      ? 'text-blue-600 dark:text-blue-400 font-extrabold'
+                      : 'text-slate-600 dark:text-slate-300 font-semibold'
+                  }`}
+                >
+                  {item.label}
+                </span>
                 {item.badge ? (
-                  <span className="absolute -top-0.5 right-0.5 px-1 rounded-full bg-slate-900 dark:bg-blue-500 text-white text-[9px] font-bold">
+                  <span className="absolute -top-0.5 right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow-sm">
                     {item.badge}
                   </span>
                 ) : null}
