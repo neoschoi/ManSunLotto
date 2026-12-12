@@ -247,20 +247,20 @@ export const TicketExportModal: React.FC<TicketExportModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in print:p-0 print:bg-transparent">
-      <div className="relative w-full max-w-xl bg-white dark:bg-[#121926] rounded-[32px] shadow-2xl border border-[#f1f3f6] dark:border-[#1F293D] overflow-hidden flex flex-col max-h-[90vh] print:border-none print:shadow-none print:max-h-none print:bg-transparent">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-sm animate-fade-in print:p-0 print:bg-transparent">
+      <div className="relative w-full max-w-xl bg-white dark:bg-[#121926] rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col max-h-[85dvh] print:border-none print:shadow-none print:max-h-none print:bg-transparent">
         {/* 모달 헤더 */}
-        <div className="p-5 sm:p-6 border-b border-[#f1f3f6] dark:border-[#1F293D] flex items-center justify-between no-print">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-[#fff2e5] dark:bg-amber-950/40 text-[#ff8a00]">
-              <Ticket className="w-5 h-5" />
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 no-print">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 shrink-0">
+              <Ticket className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <h3 className="text-lg font-black text-[#0f101a] dark:text-white font-rounded">
-                로또 추천 티켓 출력 및 저장
+            <div className="min-w-0">
+              <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">
+                로또 추천 티켓 출력
               </h3>
-              <p className="text-xs text-[#777885] dark:text-gray-400">
-                제 {nextDrwNo}회차 추천 {games.length}게임을 이미지나 PDF로 보관하세요
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                제 {nextDrwNo}회차 · {games.length}게임
               </p>
             </div>
           </div>
@@ -268,51 +268,51 @@ export const TicketExportModal: React.FC<TicketExportModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full text-[#777885] hover:text-[#0f101a] dark:hover:text-white hover:bg-[#f1f3f6] dark:hover:bg-[#1F293D] transition-colors"
+            aria-label="닫기"
+            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* 모달 본문 (티켓 프리뷰) */}
-        <div className="p-6 overflow-y-auto flex flex-col items-center justify-center bg-[#fafbfe] dark:bg-[#0B0F19] print:bg-transparent print:p-0">
-          <div className="print-ticket-container rounded-2xl shadow-lg border border-[#e2e8f0] dark:border-gray-800 overflow-hidden bg-white max-w-full print:shadow-none print:border-none">
-            <canvas ref={canvasRef} className="w-full max-w-[480px] h-auto block" />
+        {/* 모달 본문 (티켓 프리뷰 - 내부 스크롤) */}
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 bg-slate-50 dark:bg-[#0B0F19] print:bg-transparent print:p-0">
+          <div className="print-ticket-container mx-auto rounded-xl shadow-md border border-slate-200 dark:border-slate-800 overflow-hidden bg-white max-w-[460px] print:shadow-none print:border-none">
+            <canvas ref={canvasRef} className="w-full h-auto block" />
           </div>
         </div>
 
-        {/* 모달 푸터 (출력 버튼) */}
-        <div className="p-5 sm:p-6 border-t border-[#f1f3f6] dark:border-[#1F293D] flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#121926] no-print">
-          <span className="text-xs text-[#777885] dark:text-gray-400 font-medium">
-            스마트폰 갤러리에 저장하거나 A4로 인쇄 가능합니다.
-          </span>
+        {/* 모달 푸터 (하단 고정 출력 버튼) */}
+        <div className="px-4 pt-3 pb-[max(0.9rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121926] shrink-0 space-y-2.5 no-print">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center sm:text-left">
+            스마트폰 갤러리에 저장하거나 A4로 인쇄할 수 있습니다.
+          </p>
 
-          <div className="flex items-center gap-2.5">
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={handlePrintPDF}
-              className="px-5 py-3 rounded-[50px] bg-[#f1f3f6] dark:bg-[#1F293D] hover:bg-[#e9e2f6] text-xs font-extrabold text-[#0f101a] dark:text-white flex items-center gap-2 transition-all shadow-sm"
+              className="px-3 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-800 dark:text-white flex items-center justify-center gap-1.5 transition-colors"
             >
-              <Printer className="w-4 h-4 text-[#ff54bb]" />
-              <span>PDF / 인쇄 출력</span>
+              <Printer className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
+              <span>PDF / 인쇄</span>
             </button>
 
             <button
               type="button"
               onClick={handleDownloadImage}
               disabled={isExporting}
-              className="btn-tangerine px-6 py-3 text-xs font-black flex items-center gap-2 shadow-md"
+              className="px-3 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-sm"
             >
               {downloadSuccess ? (
                 <>
-                  <CheckCircle className="w-4 h-4 text-white" />
-                  <span>다운로드 완료!</span>
+                  <CheckCircle className="w-4 h-4 text-white shrink-0" />
+                  <span>저장 완료!</span>
                 </>
               ) : (
                 <>
-                  <Download className="w-4 h-4 text-white" />
-                  <span>이미지(PNG) 다운로드</span>
-                  <RainbowIconTile className="w-4 h-4 shadow-none" />
+                  <Download className="w-4 h-4 text-white shrink-0" />
+                  <span>PNG 다운로드</span>
                 </>
               )}
             </button>
