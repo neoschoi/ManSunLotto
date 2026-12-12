@@ -3,9 +3,11 @@
 
 'use client';
 
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
 import { GeneratedRecommendation } from '@/types/lotto';
 import { useLottoStore } from '@/store/useLottoStore';
+import { HISTORICAL_DRAWS } from '@/data/historicalDraws';
+import { mergeDraws } from '@/lib/sync/drawSync';
 import { Download, Printer, X, Ticket, CheckCircle } from 'lucide-react';
 import { RainbowIconTile } from './PresetCards';
 
@@ -42,7 +44,11 @@ export const TicketExportModal: React.FC<TicketExportModalProps> = ({
   const [isExporting, setIsExporting] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
 
-  const latestDraw = useLottoStore((s) => s.getEffectiveDraws())[0];
+  const syncedDraws = useLottoStore((s) => s.syncedDraws);
+  const latestDraw = useMemo(
+    () => mergeDraws(HISTORICAL_DRAWS, syncedDraws)[0],
+    [syncedDraws]
+  );
   const nextDrwNo = latestDraw ? latestDraw.drwNo + 1 : 1247;
   const issueDateStr = new Date().toLocaleString('ko-KR', {
     year: 'numeric',

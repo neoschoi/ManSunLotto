@@ -27,6 +27,13 @@ import {
 
 const BUNDLED_WINNING_STORES = recentWinningStoresSeed as unknown as Record<string, WinningStore[]>;
 
+// 참조 안정성을 위한 경량 메모이제이션 캐시 (Zustand v5 useSyncExternalStore 무한 루프 방지)
+let lastSyncedDrawsInput: LottoDraw[] | null = null;
+let lastMergedDrawsOutput: LottoDraw[] = HISTORICAL_DRAWS;
+
+let lastCachedStoresInput: Record<string, WinningStore[]> | null = null;
+let lastMergedStoresOutput: Record<string, WinningStore[]> = BUNDLED_WINNING_STORES;
+
 export type PresetKey =
   | 'cold_reversion'
   | 'quant_optimal'
@@ -396,14 +403,22 @@ export const useLottoStore = create<LottoStoreState>()(
 
       // v3.0 AI & Live Sync Actions
       getEffectiveDraws: () => {
-        return mergeDraws(HISTORICAL_DRAWS, get().syncedDraws);
+        const synced = get().syncedDraws;
+        if (synced === lastSyncedDrawsInput) return lastMergedDrawsOutput;
+        lastSyncedDrawsInput = synced;
+        lastMergedDrawsOutput = mergeDraws(HISTORICAL_DRAWS, synced);
+        return lastMergedDrawsOutput;
       },
 
       getEffectiveWinningStores: () => {
-        return {
-          ...BUNDLED_WINNING_STORES,
-          ...get().cachedWinningStores,
-        };
+        const cached = get().cachedWinningStores;
+        if (cached === lastCachedStoresInput) return lastMergedStoresOutput;
+        lastCachedStoresInput = cached;
+        lastMergedStoresOutput =
+          Object.keys(cached).length === 0
+            ? BUNDLED_WINNING_STORES
+            : { ...BUNDLED_WINNING_STORES, ...cached };
+        return lastMergedStoresOutput;
       },
 
       fetchStoresForDraw: async (drwNo: number, forceRefresh = false) => {

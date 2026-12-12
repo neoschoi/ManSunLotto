@@ -3,8 +3,9 @@
 
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLottoStore } from '@/store/useLottoStore';
+import { HISTORICAL_DRAWS } from '@/data/historicalDraws';
 import { LottoBall } from '@/components/lotto/LottoBall';
 import { PresetCards } from '@/components/lotto/PresetCards';
 import { FilterDrawer } from '@/components/lotto/FilterDrawer';
@@ -32,8 +33,15 @@ export default function HomePage() {
     syncLatestDraws,
   } = useLottoStore();
 
-  const allDraws = getEffectiveDraws();
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  const allDraws = hasMounted ? getEffectiveDraws() : HISTORICAL_DRAWS;
   const latestDraw = allDraws[0];
+  const displayVaultCount = hasMounted ? vault.length : 0;
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -89,13 +97,7 @@ export default function HomePage() {
       icon: <BarChart2 className="w-4 h-4" />,
       mobileIcon: <BarChart2 className="w-5 h-5" strokeWidth={2.3} />,
     },
-    {
-      key: 'vault',
-      label: '보관함',
-      icon: <ShieldCheck className="w-4 h-4" />,
-      mobileIcon: <ShieldCheck className="w-5 h-5" strokeWidth={2.3} />,
-      badge: vault.length,
-    },
+    { key: 'vault', label: '보관함', icon: <ShieldCheck className="w-4 h-4" />, mobileIcon: <ShieldCheck className="w-5 h-5" strokeWidth={2.3} />, badge: displayVaultCount },
   ];
 
   return (
